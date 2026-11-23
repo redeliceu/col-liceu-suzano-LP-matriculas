@@ -1,5 +1,5 @@
-// Contato da unidade Suzano. Conferir o número antes da publicação.
-export const whatsappNumber = '5511925316357'
+// Contato do Colégio Liceu Suzano: WhatsApp +55 11 91150-1958
+export const whatsappNumber = '5511911501958'
 
 export const whatsappLink = `https://wa.me/${whatsappNumber}`
 

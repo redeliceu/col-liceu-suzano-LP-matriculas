@@ -4,7 +4,7 @@ import './styles/landing.css'
 import './styles/success.css'
 import Footer from './components/Footer'
 import SuccessScreen from './components/SuccessScreen'
-import { trackLead } from './lib/tracking'
+import { createEventId, trackLead } from './lib/tracking'
 import { whatsappLink } from './lib/contact'
 import Logo from './assets/images/liceu-logo.svg'
 import Badge from './assets/images/badge-matriculas-2027.svg'
@@ -149,10 +149,17 @@ function App() {
       return
     }
 
+    // Gerado aqui (não dentro do trackLead) para poder mandar o mesmo event_id
+    // tanto para o backend (que repassa à API de Conversões) quanto pro fbq do
+    // navegador — é isso que permite a Meta deduplicar os dois eventos.
+    const eventId = createEventId()
+
     const payload = {
       responsible_name: formData.responsibleName.trim(),
       mobile_phone: normalizeWhatsapp(formData.whatsapp),
       interest: formData.interestSeries.trim(),
+      event_id: eventId,
+      event_source_url: window.location.href,
       ...getUtmData(),
     }
 
@@ -207,7 +214,8 @@ function App() {
         interestSeries: '',
       })
       // Conversão (Meta Lead + lead_matricula) só depois do envio confirmado pela API
-      trackLead(payload.interest)
+      // Mesmo event_id enviado no payload acima, para deduplicar com a API de Conversões.
+      trackLead(payload.interest, eventId)
       window.history.pushState({}, '', '/sucesso')
       window.scrollTo(0, 0)
       setCurrentPath('/sucesso')

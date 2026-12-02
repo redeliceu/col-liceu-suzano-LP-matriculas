@@ -3,7 +3,7 @@ type TrackingWindow = Window & {
   dataLayer?: unknown[]
 }
 
-const createEventId = () =>
+export const createEventId = () =>
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -12,11 +12,13 @@ const createEventId = () =>
  * Conversão de lead da LP: chamar só depois do envio confirmado pela API.
  * - Meta Pixel: evento padrão `Lead`, com `eventID` para deduplicar com a API de Conversões.
  * - GTM: evento `lead_matricula` no dataLayer (gatilho de Evento personalizado).
- * Retorna o event_id, que deve ser reutilizado se o lead for enviado à Meta pelo servidor.
+ *
+ * `eventId` deve ser o MESMO id já enviado para o backend (que o repassa para a
+ * API de Conversões da Meta). Se não for passado, gera um novo — mantido só por
+ * compatibilidade, idealmente sempre vem de quem chama.
  */
-export function trackLead(serie: string): string {
+export function trackLead(serie: string, eventId: string = createEventId()): string {
   const w = window as TrackingWindow
-  const eventId = createEventId()
   const category = serie.trim() || undefined
 
   try {
